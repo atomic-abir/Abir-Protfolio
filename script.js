@@ -765,13 +765,22 @@ if (!reduced.matches) {
 
 /* ---------- contact ---------- */
 
+// Many computers have no mail app, so mailto: does nothing there. Open Gmail's compose window instead; phones keep their mail app.
+const webMail = matchMedia('(hover: hover) and (pointer: fine)').matches;
+const mailUrl = (subject = '', body = '') => webMail
+    ? `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(EMAIL)}&su=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`
+    : `mailto:${EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+if (webMail) $$('a[href^="mailto:"]').forEach(a => { a.href = mailUrl(); a.target = '_blank'; a.rel = 'noopener'; });
+
 const copyEmail = () => copy(EMAIL, 'Email address copied');
 $('#copy-email').addEventListener('click', copyEmail);
 $('#contact-form').addEventListener('submit', e => {
     e.preventDefault();
     const f = new FormData(e.target);
-    location.href = `mailto:${EMAIL}?subject=${encodeURIComponent(`${f.get('topic')}: ${f.get('name')}`)}&body=${encodeURIComponent(`${f.get('message')}\n\n${f.get('name')}`)}`;
-    toast('Opening your email app');
+    const url = mailUrl(`${f.get('topic')}: ${f.get('name')}`, `${f.get('message')}\n\n${f.get('name')}`);
+    if (webMail) window.open(url, '_blank', 'noopener');
+    else location.href = url;
+    toast('Opening your email');
 });
 
 /* ---------- search (Ctrl K) ---------- */
