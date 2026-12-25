@@ -637,9 +637,31 @@ $$('[data-cite]').forEach(b => b.addEventListener('click', () => copy(cites[b.da
     }
     new ResizeObserver(layout).observe(box);
     if (document.fonts) document.fonts.ready.then(layout);
-    new IntersectionObserver((es, io) => {
-        if (es.some(e => e.isIntersecting)) { io.disconnect(); select('s', 'Computer vision'); }
-    }, { threshold: .25 }).observe(box);
+
+    // scrolling steps through the skills: pinned on wide screens, as the list passes by on small ones
+    const names = Object.keys(skills), section = $('#skills'), pin = $('.skills-pin'), small = matchMedia('(max-width: 768px)');
+    let step = -1, queued = false;
+    section.style.setProperty('--steps', names.length);
+    function follow() {
+        queued = false;
+        let p;
+        if (small.matches) {
+            const o = box.getBoundingClientRect();
+            p = (innerHeight * .7 - o.top) / o.height;
+        } else {
+            const run = parseFloat(getComputedStyle(section, '::after').height);
+            p = (pin.getBoundingClientRect().top - section.getBoundingClientRect().top - parseFloat(getComputedStyle(section).paddingTop)) / run;
+        }
+        const i = Math.min(names.length - 1, Math.floor(clamp(p) * names.length));
+        if (i !== step) { step = i; select('s', names[i]); } // a clicked choice stays until the next step
+    }
+    if (reduced.matches) select('s', 'Computer vision');
+    else {
+        const queue = () => { if (!queued) { queued = true; requestAnimationFrame(follow); } };
+        addEventListener('scroll', queue, { passive: true });
+        addEventListener('resize', queue);
+        follow();
+    }
 })();
 
 /* ---------- toolkit: four loadouts as tabs ---------- */

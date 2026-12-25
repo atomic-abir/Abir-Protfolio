@@ -964,6 +964,31 @@ button[aria-pressed="true"] {
 
 /*  SKILLS  */
 
+/* the graph holds still while scrolling walks through the skills */
+@media (min-width: 769px) and (prefers-reduced-motion: no-preference) {
+    .skills-pin {
+        position: sticky;
+        top: 5.2rem;
+    }
+
+    #skills::after {
+        content: "";
+        display: block;
+        height: calc(var(--steps, 0) * 7rem);
+    }
+
+    /* thirteen rows have to fit under the heading on short laptop screens */
+    .skills-pin .graph {
+        margin-top: 1.5rem;
+    }
+
+    .skills-pin .graph button {
+        min-height: clamp(1.6rem, calc((100vh - 15.5rem) / 13 - .3rem), 2.75rem);
+        padding-block: 0;
+        line-height: 1.2;
+    }
+}
+
 .graph {
     position: relative;
     display: grid;
